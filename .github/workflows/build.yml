@@ -1,0 +1,36 @@
+name: Build Midora APKs
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [main, shihr, ghayl]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q ./midora_pharmacy.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - name: Build ${{ matrix.branch }}
+        working-directory: midora_pharmacy
+        env:
+          FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          FB_APP_ID: ${{ secrets.FB_APP_ID }}
+          FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          FB_SENDER_ID: ${{ secrets.FB_SENDER_ID }}
+        run: bash tools/build_branch.sh ${{ matrix.branch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: midora-${{ matrix.branch }}
+          path: midora_pharmacy/out/*.apk
