@@ -1,1 +1,0 @@
-# midora_pharmacy
